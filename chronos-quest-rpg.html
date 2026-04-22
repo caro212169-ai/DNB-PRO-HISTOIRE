@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Chronos Quest"/>
+<meta name="theme-color" content="#0a0812"/>
+<title>Chronos Quest ⚔️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap');
+:root{
+  --bg:#0a0812;--bg2:#12102b;--bg3:#1e1a3d;--bg4:#2a2450;
+  --purple:#8b7ff5;--purple2:#6b5fd4;--purple3:#a99ef5;
+  --gold:#f0c040;--gold2:#d4a020;--gold3:#ffe080;
+  --text:#e8e3ff;--muted:#7b75a8;--teal:#3ecfb8;--red:#e05252;--green:#52c07a;
+  --border:rgba(139,127,245,0.2);--border2:rgba(139,127,245,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+.screen{display:none;flex-direction:column;height:100dvh;min-height:100vh}
+.screen.active{display:flex}
+
+/* ══ PARTICLES ══ */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:drift linear infinite;opacity:0}
+@keyframes drift{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:0.6}100%{transform:translateY(-20px) rotate(360deg);opacity:0}}
+
+/* ══ SPLASH ══ */
+#splash{align-items:center;justify-content:center;position:relative;overflow:hidden;gap:0}
+.nebula{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(139,127,245,0.15) 0%,transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(62,207,184,0.08) 0%,transparent 50%);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+.stars-bg{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 15% 25%,rgba(255,255,255,0.8) 0%,transparent 100%),radial-gradient(1px 1px at 85% 10%,rgba(255,255,255,0.6) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 45% 65%,rgba(255,255,255,0.9) 0%,transparent 100%),radial-gradient(1px 1px at 5% 85%,rgba(255,255,255,0.5) 0%,transparent 100%),radial-gradient(1px 1px at 92% 78%,rgba(255,255,255,0.7) 0%,transparent 100%),radial-gradient(1px 1px at 38% 8%,rgba(255,255,255,0.8) 0%,transparent 100%),radial-gradient(1px 1px at 72% 88%,rgba(255,255,255,0.5) 0%,transparent 100%),radial-gradient(2px 2px at 58% 45%,rgba(200,180,255,0.6) 0%,transparent 100%),radial-gradient(1px 1px at 22% 52%,rgba(255,255,255,0.4) 0%,transparent 100%),radial-gradient(1px 1px at 78% 32%,rgba(255,255,255,0.6) 0%,transparent 100%),radial-gradient(1px 1px at 50% 20%,rgba(255,220,180,0.5) 0%,transparent 100%)}
+.shield-wrap{position:relative;z-index:2;margin-bottom:24px}
+.shield-glow{position:absolute;inset:-30px;background:radial-gradient(circle,rgba(139,127,245,0.4) 0%,transparent 70%);animation:glow-pulse 2s ease-in-out infinite}
+@keyframes glow-pulse{0%,100%{transform:scale(1);opacity:0.6}50%{transform:scale(1.1);opacity:1}}
+.shield-svg{width:160px;height:auto;position:relative;z-index:1;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(139,127,245,0.7))}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+.splash-title{font-size:42px;font-weight:700;color:var(--gold);letter-spacing:4px;text-shadow:0 0 40px rgba(240,192,64,0.6),0 2px 0 rgba(0,0,0,0.5);position:relative;z-index:2}
+.splash-subtitle{font-size:11px;letter-spacing:6px;color:var(--purple3);margin-top:6px;margin-bottom:8px;position:relative;z-index:2;text-transform:uppercase}
+.splash-tagline{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:44px;position:relative;z-index:2}
+.splash-btn{background:linear-gradient(135deg,var(--purple),var(--purple2));border:1px solid var(--purple3);color:white;font-family:Georgia,serif;font-size:14px;letter-spacing:3px;padding:18px 48px;border-radius:50px;cursor:pointer;box-shadow:0 0 50px rgba(139,127,245,0.5),inset 0 1px 0 rgba(255,255,255,0.15);transition:all 0.2s;position:relative;z-index:2;text-transform:uppercase}
+.splash-btn:active{transform:scale(0.96)}
+.splash-version{font-size:10px;color:var(--muted);margin-top:20px;letter-spacing:2px;position:relative;z-index:2}
+
+/* ══ HERO CREATION ══ */
+#heroCreate{background:var(--bg);overflow-y:auto}
+.hero-header{text-align:center;padding:28px 20px 20px;background:linear-gradient(180deg,var(--bg2) 0%,transparent 100%)}
+.hero-header h1{font-size:22px;color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+.hero-header p{font-size:13px;color:var(--muted);font-style:italic}
+.hero-body{padding:16px 18px 30px}
+.field-lbl{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;font-weight:700}
+.name-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:13px 16px;font-size:16px;font-family:Georgia,serif;color:var(--text);outline:none;margin-bottom:20px}
+.name-input:focus{border-color:var(--purple)}
+.name-input::placeholder{color:var(--muted)}
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.class-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;transition:all 0.2s;text-align:center}
+.class-card.sel{border-color:var(--purple);background:rgba(139,127,245,0.12);box-shadow:0 0 20px rgba(139,127,245,0.2)}
+.class-card:active{transform:scale(0.97)}
+.class-icon{font-size:28px;margin-bottom:6px;display:block}
+.class-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.class-desc{font-size:11px;color:var(--muted);line-height:1.4}
+.era-scroll{display:flex;flex-direction:column;gap:9px;margin-bottom:24px}
+.era-row{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all 0.2s}
+.era-row.sel{border-color:var(--gold2);background:rgba(212,160,32,0.1)}
+.era-row:active{transform:scale(0.98)}
+.era-row-icon{font-size:22px;flex-shrink:0}
+.era-row-text{flex:1}
+.era-row-name{font-size:13px;font-weight:700;color:var(--text)}
+.era-row-years{font-size:11px;color:var(--muted);margin-top:1px}
+.era-row-diff{font-size:10px;padding:2px 8px;border-radius:50px;font-weight:700;letter-spacing:0.5px}
+.diff-easy{background:rgba(82,192,122,0.2);color:var(--green)}
+.diff-med{background:rgba(240,192,64,0.2);color:var(--gold)}
+.diff-hard{background:rgba(224,82,82,0.2);color:var(--red)}
+.create-btn{width:100%;background:linear-gradient(135deg,var(--gold2),#b8860b);border:none;border-radius:16px;padding:18px;font-family:Georgia,serif;font-size:15px;letter-spacing:2px;color:#1a1000;font-weight:700;cursor:pointer;box-shadow:0 4px 24px rgba(212,160,32,0.4);transition:all 0.2s;text-transform:uppercase}
+.create-btn:active{transform:scale(0.98)}
+
+/* ══ GAME ══ */
+#game{position:relative}
+.game-top{flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border)}
+.game-topbar{display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 10px}
+.back-btn{width:34px;height:34px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;font-weight:700;color:var(--text)}
+.hero-info{flex:1;min-width:0}
+.hero-name-line{font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.era-line{font-size:11px;color:var(--muted);margin-top:1px}
+.hp-section{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hp-icon{font-size:14px}
+.hp-bar-bg{width:54px;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.hp-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff8a8a);border-radius:4px;transition:width 0.4s}
+.hp-num{font-size:11px;color:var(--text-muted);min-width:28px;text-align:right;color:var(--muted)}
+
+.stats-bar{display:flex;gap:0;border-top:1px solid var(--border)}
+.stat-item{flex:1;padding:7px 0;text-align:center;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-val{font-size:14px;font-weight:700;color:var(--gold)}
+.stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:1px}
+
+.chat-area{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+
+/* Messages */
+.msg-wrap{display:flex;gap:8px;align-items:flex-end}
+.msg-wrap.user{flex-direction:row-reverse}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;border:1px solid var(--border)}
+.avatar.ai{background:var(--bg3)}
+.avatar.user{background:rgba(139,127,245,0.2);border-color:var(--purple)}
+.bubble{max-width:82%;background:var(--bg2);border:1px solid var(--border);border-radius:18px 18px 18px 4px;padding:11px 14px;font-size:15px;line-height:1.7;color:var(--text)}
+.msg-wrap.user .bubble{background:rgba(139,127,245,0.15);border-color:rgba(139,127,245,0.35);border-radius:18px 18px 4px 18px}
+.bubble.narrator{background:rgba(240,192,64,0.06);border-color:rgba(240,192,64,0.25);font-style:italic;color:#d4c890}
+.bubble.system{background:rgba(62,207,184,0.06);border-color:rgba(62,207,184,0.25);font-size:13px;color:var(--teal)}
+
+/* Choix */
+.choices{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.choice-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:11px 14px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;font-family:Georgia,serif;transition:all 0.2s;line-height:1.4}
+.choice-btn:before{content:'▸ ';color:var(--gold)}
+.choice-btn:active{background:rgba(139,127,245,0.2);border-color:var(--purple);transform:scale(0.99)}
+
+/* XP popup */
+.xp-pop{display:inline-flex;align-items:center;gap:6px;background:rgba(139,127,245,0.2);border:1px solid var(--purple);border-radius:50px;padding:4px 12px;font-size:12px;color:var(--purple3);margin-top:6px;font-weight:700;animation:pop 0.4s ease}
+@keyframes pop{0%{transform:scale(0.8);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.loot-pop{display:inline-flex;align-items:center;gap:6px;background:rgba(240,192,64,0.15);border:1px solid var(--gold2);border-radius:50px;padding:4px 12px;font-size:12px;color:var(--gold);margin-top:4px;font-weight:700;animation:pop 0.4s ease}
+
+/* Typing */
+.dots{display:flex;gap:4px;padding:3px 0;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.dot:nth-child(2){animation-delay:0.2s}
+.dot:nth-child(3){animation-delay:0.4s}
+@keyframes blink{0%,60%,100%{opacity:0.3}30%{opacity:1}}
+
+/* Quick actions */
+.quick-bar{display:flex;gap:6px;flex-wrap:wrap;padding:7px 10px;flex-shrink:0;background:var(--bg2);border-top:1px solid var(--border)}
+.qbtn{background:var(--bg3);border:1px solid var(--border);border-radius:50px;padding:6px 12px;font-size:12px;color:var(--muted);cursor:pointer;font-family:Georgia,serif;white-space:nowrap;transition:all 0.15s}
+.qbtn:active{border-color:var(--purple);color:var(--purple3);background:rgba(139,127,245,0.1)}
+
+/* Input */
+.input-area{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+#msgInput{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:22px;padding:10px 15px;font-size:15px;font-family:Georgia,serif;color:var(--text);resize:none;min-height:43px;max-height:100px;outline:none;line-height:1.4;-webkit-appearance:none}
+#msgInput:focus{border-color:var(--purple)}
+#msgInput::placeholder{color:var(--muted)}
+#sendBtn{width:43px;height:43px;border-radius:50%;background:var(--purple);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s}
+#sendBtn:active{transform:scale(0.9);background:var(--purple2)}
+#sendBtn:disabled{opacity:0.4}
+
+/* INVENTORY PANEL */
+#invPanel{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end}
+#invPanel.open{display:flex}
+.inv-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.7)}
+.inv-sheet{position:relative;z-index:1;background:var(--bg2);border-radius:24px 24px 0 0;border:1px solid var(--border2);padding:20px;width:100%;max-height:70vh;overflow-y:auto;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.inv-handle{width:40px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 18px}
+.inv-title{font-size:16px;font-weight:700;color:var(--gold);margin-bottom:14px;text-align:center;letter-spacing:2px}
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.inv-slot{background:var(--bg3);border:1px solid var(--border);border-radius:12px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:22px;cursor:pointer;transition:all 0.15s}
+.inv-slot.filled{border-color:var(--gold2)}
+.inv-slot span{font-size:9px;color:var(--muted);text-align:center;padding:0 2px}
+.inv-close{width:100%;margin-top:16px;background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:12px;font-family:Georgia,serif;font-size:14px;color:var(--muted);cursor:pointer}
+
+.chat-area::-webkit-scrollbar{width:3px}
+.chat-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash" class="screen active">
+  <div class="nebula"></div>
+  <div class="stars-bg"></div>
+  <div class="shield-wrap">
+    <div class="shield-glow"></div>
+    <svg class="shield-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2a2450"/><stop offset="100%" stop-color="#12102b"/></linearGradient></defs>
+      <path d="M100 8 L182 38 L182 142 Q182 206 100 234 Q18 206 18 142 L18 38 Z" fill="url(#sg)" stroke="#8b7ff5" stroke-width="2.5"/>
+      <path d="M100 8 L182 38 L182 142 Q182 206 100 234 Q18 206 18 142 L18 38 Z" fill="none" stroke="#a99ef5" stroke-width="1" stroke-dasharray="6,5" opacity="0.3"/>
+      <rect x="18" y="116" width="164" height="42" fill="#3d3580" opacity="0.85"/>
+      <line x1="100" y1="38" x2="100" y2="214" stroke="#a99ef5" stroke-width="0.8" opacity="0.2"/>
+      <line x1="22" y1="137" x2="178" y2="137" stroke="#a99ef5" stroke-width="0.8" opacity="0.2"/>
+      <rect x="66" y="88" width="31" height="23" rx="2" fill="#f0c040" stroke="#c89020" stroke-width="1.2"/>
+      <rect x="63" y="90" width="4" height="19" rx="1" fill="#8B6010"/>
+      <line x1="66" y1="99" x2="97" y2="99" stroke="#8B6010" stroke-width="1" opacity="0.4"/>
+      <rect x="97" y="88" width="31" height="23" rx="2" fill="#f0c040" stroke="#c89020" stroke-width="1.2"/>
+      <rect x="97" y="56" width="6" height="64" rx="2" fill="#d0c8e0" stroke="#888" stroke-width="0.5"/>
+      <polygon points="97,120 103,120 100,134" fill="#b0a8c0"/>
+      <rect x="82" y="78" width="36" height="7" rx="3.5" fill="#f0c040" stroke="#c89020" stroke-width="1"/>
+      <circle cx="100" cy="68" r="8" fill="#f0c040" stroke="#c89020" stroke-width="1.5"/>
+      <line x1="99" y1="59" x2="99" y2="118" stroke="white" stroke-width="1" opacity="0.25"/>
+      <polygon points="50,66 53.5,75 63,75 55.5,81 58,90 50,84 42,90 44.5,81 37,75 46.5,75" fill="#f0c040" stroke="#c89020" stroke-width="0.5"/>
+      <polygon points="150,66 153.5,75 163,75 155.5,81 158,90 150,84 142,90 144.5,81 137,75 146.5,75" fill="#f0c040" stroke="#c89020" stroke-width="0.5"/>
+      <text x="100" y="131" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="700" fill="white" letter-spacing="1.5">HISTOIRE</text>
+      <text x="100" y="143" text-anchor="middle" font-family="Georgia,serif" font-size="6" fill="#a99ef5" letter-spacing="2.5">BREVET PRO</text>
+      <text x="100" y="188" text-anchor="middle" font-family="Georgia,serif" font-size="6" fill="#3ecfb8" opacity="0.9">APPRENDS · EXPLORE · RÉUSSIS</text>
+    </svg>
+  </div>
+  <div class="splash-title">Chronos Quest</div>
+  <div class="splash-subtitle">RPG Histoire</div>
+  <div class="splash-tagline">Voyage dans le temps. Apprends. Deviens une légende.</div>
+  <button class="splash-btn" onclick="showCreate()">Créer mon héros ⚔️</button>
+  <div class="splash-version">v2.0 — Brevet Professionnel</div>
+</div>
+
+<!-- ══ HERO CREATION ══ -->
+<div id="heroCreate" class="screen">
+  <div class="hero-header">
+    <h1>⚔️ Forge ton héros</h1>
+    <p>Choisis ton identité avant de plonger dans l'Histoire</p>
+  </div>
+  <div class="hero-body">
+    <div class="field-lbl">Ton nom de héros</div>
+    <input class="name-input" id="heroNameInput" placeholder="Ex : Alexandre, Sofia, Maxime…" maxlength="20"/>
+
+    <div class="field-lbl">Ta classe</div>
+    <div class="class-grid">
+      <div class="class-card sel" onclick="selClass('Espion',this)" data-class="Espion">
+        <span class="class-icon">🕵️</span>
+        <div class="class-name">Espion</div>
+        <div class="class-desc">Infiltration, secrets, renseignement</div>
+      </div>
+      <div class="class-card" onclick="selClass('Soldat',this)" data-class="Soldat">
+        <span class="class-icon">⚔️</span>
+        <div class="class-name">Soldat</div>
+        <div class="class-desc">Combat, courage, fraternité</div>
+      </div>
+      <div class="class-card" onclick="selClass('Journaliste',this)" data-class="Journaliste">
+        <span class="class-icon">📰</span>
+        <div class="class-name">Journaliste</div>
+        <div class="class-desc">Vérité, témoignage, influence</div>
+      </div>
+      <div class="class-card" onclick="selClass('Diplomate',this)" data-class="Diplomate">
+        <span class="class-icon">🤝</span>
+        <div class="class-name">Diplomate</div>
+        <div class="class-desc">Négociation, politique, paix</div>
+      </div>
+    </div>
+
+    <div class="field-lbl">Choisis ton époque</div>
+    <div class="era-scroll">
+      <div class="era-row sel" onclick="selEra('ww1',this)">
+        <span class="era-row-icon">🪖</span>
+        <div class="era-row-text">
+          <div class="era-row-name">1re Guerre mondiale</div>
+          <div class="era-row-years">1914 – 1918 • Tranchées, Verdun, Armistice</div>
+        </div>
+        <span class="era-row-diff diff-easy">Débutant</span>
+      </div>
+      <div class="era-row" onclick="selEra('entre2guerres',this)">
+        <span class="era-row-icon">📉</span>
+        <div class="era-row-text">
+          <div class="era-row-name">Entre-deux-guerres</div>
+          <div class="era-row-years">1919 – 1939 • Crise, fascisme, Front populaire</div>
+        </div>
+        <span class="era-row-diff diff-med">Moyen</span>
+      </div>
+      <div class="era-row" onclick="selEra('ww2',this)">
+        <span class="era-row-icon">✡️</span>
+        <div class="era-row-text">
+          <div class="era-row-name">2e Guerre mondiale</div>
+          <div class="era-row-years">1939 – 1945 • Vichy, Shoah, Résistance</div>
+        </div>
+        <span class="era-row-diff diff-hard">Difficile</span>
+      </div>
+      <div class="era-row" onclick="selEra('guerre_froide',this)">
+        <span class="era-row-icon">☢️</span>
+        <div class="era-row-text">
+          <div class="era-row-name">Guerre froide</div>
+          <div class="era-row-years">1947 – 1991 • Berlin, Cuba, Chute du mur</div>
+        </div>
+        <span class="era-row-diff diff-med">Moyen</span>
+      </div>
+      <div class="era-row" onclick="selEra('decolonisation',this)">
+        <span class="era-row-icon">🌍</span>
+        <div class="era-row-text">
+          <div class="era-row-name">Décolonisation</div>
+          <div class="era-row-years">1945 – 1975 • Algérie, Inde, Afrique</div>
+        </div>
+        <span class="era-row-diff diff-hard">Difficile</span>
+      </div>
+      <div class="era-row" onclick="selEra('france',this)">
+        <span class="era-row-icon">🇫🇷</span>
+        <div class="era-row-text">
+          <div class="era-row-name">France Ve République</div>
+          <div class="era-row-years">1958 – auj. • De Gaulle, Mai 68, Europe</div>
+        </div>
+        <span class="era-row-diff diff-easy">Débutant</span>
+      </div>
+    </div>
+
+    <button class="create-btn" onclick="startAdventure()">🗡️ Commencer l'aventure</button>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="game" class="screen">
+  <div class="game-top">
+    <div class="game-topbar">
+      <div class="back-btn" onclick="showCreate()">←</div>
+      <div class="hero-info">
+        <div class="hero-name-line" id="gHeroName">Héros</div>
+        <div class="era-line" id="gEraLine">Époque</div>
+      </div>
+      <div class="hp-section">
+        <span class="hp-icon">❤️</span>
+        <div class="hp-bar-bg"><div class="hp-bar-fill" id="hpBar" style="width:100%"></div></div>
+        <span class="hp-num" id="hpNum">100</span>
+      </div>
+      <div class="back-btn" onclick="openInv()" style="font-size:18px">🎒</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-val" id="statLvl">1</div><div class="stat-lbl">Niveau</div></div>
+      <div class="stat-item"><div class="stat-val" id="statXp">0</div><div class="stat-lbl">XP</div></div>
+      <div class="stat-item"><div class="stat-val" id="statPts">0</div><div class="stat-lbl">Points</div></div>
+      <div class="stat-item"><div class="stat-val" id="statQuests">0</div><div class="stat-lbl">Quêtes</div></div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea"></div>
+
+  <div class="quick-bar">
+    <button class="qbtn" onclick="qs('Que dois-je faire maintenant ?')">🗺️ Quête</button>
+    <button class="qbtn" onclick="qs('Décris l\'ambiance autour de moi')">🌫️ Ambiance</button>
+    <button class="qbtn" onclick="qs('Je parle à un personnage historique présent')">💬 Dialogue</button>
+    <button class="qbtn" onclick="qs('Résume les faits historiques importants que j\'ai vécus')">📜 Résumé</button>
+    <button class="qbtn" onclick="qs('Pose-moi une question de brevet sur ce que je viens de vivre')">❓ Quiz</button>
+  </div>
+
+  <div class="input-area">
+    <textarea id="msgInput" placeholder="Que fais-tu ?" rows="1" onkeydown="onKey(event)" oninput="autoR(this)"></textarea>
+    <button id="sendBtn" onclick="send()">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ══ INVENTORY ══ -->
+<div id="invPanel">
+  <div class="inv-backdrop" onclick="closeInv()"></div>
+  <div class="inv-sheet">
+    <div class="inv-handle"></div>
+    <div class="inv-title">🎒 Inventaire de <span id="invHeroName">Héros</span></div>
+    <div class="inv-grid" id="invGrid"></div>
+    <button class="inv-close" onclick="closeInv()">Fermer</button>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let heroName='', heroClass='Espion', era='ww1';
+let history=[], xp=0, pts=0, lvl=1, hp=100, quests=0;
+let inventory=[];
+
+const ERA_DATA={
+  ww1:{name:"1re Guerre mondiale",short:"1914–1918",icon:"🪖",
+    desc:"Première Guerre mondiale (1914-1918) : nationalisme, Triple Alliance vs Triple Entente, attentat Sarajevo (28 juin 1914), guerre de tranchées, bataille de Verdun (1916) et de la Somme, vie des Poilus (rations, gaz moutarde, fraternisation Noël 1914), révolution russe 1917, armistice 11 novembre 1918, traité de Versailles 1919, 18 millions de morts"},
+  entre2guerres:{name:"Entre-deux-guerres",short:"1919–1939",icon:"📉",
+    desc:"Entre-deux-guerres (1919-1939) : crises économiques, krach boursier Wall Street 1929, Grande Dépression, chômage de masse, montée du fascisme (Mussolini 1922 Italie), nazisme (Hitler chancelier 1933, nuit de Cristal 1938), Front populaire Léon Blum 1936 en France (congés payés, semaine 40h), pactes de non-agression, annexion Autriche et Tchécoslovaquie"},
+  ww2:{name:"2e Guerre mondiale",short:"1939–1945",icon:"✡️",
+    desc:"Deuxième Guerre mondiale (1939-1945) : invasion Pologne 1er sept 1939, défaite France juin 1940, régime de Vichy (collaboration Pétain), rafle du Vel d'Hiv 1942, Shoah 6 millions de Juifs assassinés, Résistance intérieure (Jean Moulin) et extérieure (de Gaulle Appel 18 juin 1940), Débarquement Normandie 6 juin 1944, Libération Paris août 1944, fin Europe 8 mai 1945, Hiroshima 6 août 1945, bilan 60 millions de morts"},
+  guerre_froide:{name:"Guerre froide",short:"1947–1991",icon:"☢️",
+    desc:"Guerre froide (1947-1991) : rivalité USA (bloc occidental, OTAN 1949) vs URSS (bloc soviétique, Pacte de Varsovie 1955), doctrine Truman 1947, plan Marshall, blocus Berlin 1948, guerre Corée, mur de Berlin construit 1961, crise des missiles Cuba oct 1962 (JFK vs Khrouchtchev), course aux armements et à l'espace (Spoutnik 1957, Apollo 1969), déstalinisation, détente années 70, Gorbatchev glasnost/perestroïka, chute mur Berlin 9 nov 1989, dissolution URSS 25 déc 1991"},
+  decolonisation:{name:"Décolonisation",short:"1945–1975",icon:"🌍",
+    desc:"Décolonisation (1945-1975) : indépendance Inde (Gandhi, non-violence, partition Inde-Pakistan 1947), guerre Indochine 1946-1954 (défaite Dien Bien Phu), conférence Bandung 1955 (non-alignés), indépendances africaines 1960 (17 pays), guerre d'Algérie 1954-1962 (FLN, OAS, accords d'Évian), rôle ONU, tiers-monde, néo-colonialisme économique"},
+  france:{name:"France Ve République",short:"1958–auj.",icon:"🇫🇷",
+    desc:"France Ve République (1958-aujourd'hui) : de Gaulle nouvelle Constitution 1958 (président fort), indépendance Algérie 1962, Trente Glorieuses 1945-1975 (croissance, plein emploi, exode rural, baby boom), immigration Maghreb et Afrique, Mai 68 (grève générale, contestation sociale), élection Mitterrand 1981 (alternance), construction européenne (traité Rome 1957, Maastricht 1992, euro 2002), cohabitations, mondialisation et crises sociales"}
+};
+
+const CLASS_POWERS={
+  'Espion':'Tu es un espion expert en infiltration. Tu as accès à des informations secrètes. Les personnages historiques te révèlent des secrets que le grand public ne connaît pas.',
+  'Soldat':'Tu es un soldat courageux au cœur de l\'action. Tu vis les batailles de l\'intérieur. Tu gagnes plus d\'XP lors des affrontements et décisions tactiques.',
+  'Journaliste':'Tu es journaliste d\'investigation. Tu peux interviewer les grands personnages historiques. Tes articles peuvent changer le cours de l\'histoire.',
+  'Diplomate':'Tu es diplomate habile. Tu participes aux grandes négociations. Tes choix de paix ou de guerre influencent directement le destin de nations entières.'
+};
+
+const LOOT_TABLE=['📜 Document secret','🗡️ Médaille de bravoure','📰 Journal d\'époque','🔑 Clé mystérieuse','💌 Lettre codée','🏅 Insigne rare','📷 Photo historique','🗺️ Carte militaire','🎖️ Citation à l\'ordre','📖 Carnet de notes'];
+
+// ── PARTICLES ──
+function spawnParticles(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const s=Math.random()*4+1;
+    p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${Math.random()>0.5?'rgba(139,127,245,0.6)':'rgba(240,192,64,0.4)'};animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*5}s`;
+    c.appendChild(p);
+  }
+}
+spawnParticles();
+
+// ── NAVIGATION ──
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function showCreate(){show('heroCreate')}
+function goHome(){show('heroCreate')}
+
+// ── HERO CREATION ──
+function selClass(cls,el){heroClass=cls;document.querySelectorAll('.class-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel')}
+function selEra(e,el){era=e;document.querySelectorAll('.era-row').forEach(r=>r.classList.remove('sel'));el.classList.add('sel')}
+
+function startAdventure(){
+  const n=document.getElementById('heroNameInput').value.trim();
+  heroName=n||'Aventurier';
+  history=[];xp=0;pts=0;lvl=1;hp=100;quests=0;inventory=[];
+  document.getElementById('gHeroName').textContent=heroName+' — '+heroClass;
+  document.getElementById('gEraLine').textContent=ERA_DATA[era].icon+' '+ERA_DATA[era].short;
+  document.getElementById('hpNum').textContent=100;
+  document.getElementById('hpBar').style.width='100%';
+  document.getElementById('invHeroName').textContent=heroName;
+  document.getElementById('chatArea').innerHTML='';
+  updateStats();
+  renderInv();
+  show('game');
+  const init=`Lance une aventure RPG immersive pour ${heroName}, un(e) ${heroClass}. 
+
+Règles STRICTES du jeu de rôle :
+1. Commence directement IN MEDIAS RES — plonge le joueur dans l'action sans introduction
+2. Décris l'environnement avec des détails sensoriels : odeurs, sons, ce que le personnage voit
+3. Présente immédiatement un DANGER, une TENSION ou un MYSTÈRE
+4. Intègre des faits historiques précis et vrais dans le récit (dates, noms, lieux réels)
+5. À la fin de ton message, propose EXACTEMENT 3 CHOIX numérotés (1. / 2. / 3.) que le joueur peut faire
+6. Les choix doivent être dramatiques et avoir des conséquences différentes
+7. Format de récompense : écris [+XP:20] pour 20 XP, [+LOOT] pour donner un objet, [+QUETE] pour une nouvelle quête accomplie
+8. Ne jamais briser le 4e mur — tu ES le narrateur de cette aventure
+
+Époque : ${ERA_DATA[era].desc}
+Classe du héros et pouvoirs spéciaux : ${CLASS_POWERS[heroClass]}`;
+  aiCall(init,true);
+}
+
+// ── STATS ──
+function updateStats(){
+  document.getElementById('statLvl').textContent=lvl;
+  document.getElementById('statXp').textContent=xp;
+  document.getElementById('statPts').textContent=pts;
+  document.getElementById('statQuests').textContent=quests;
+}
+
+function applyRewards(text){
+  let xpGain=0,gotLoot=false,gotQuest=false;
+  const xpM=text.match(/\[\+XP:(\d+)\]/g);
+  if(xpM) xpM.forEach(m=>{const v=parseInt(m.match(/\d+/)[0]);xpGain+=v;xp+=v;pts+=v;});
+  while(xp>=100){xp-=100;lvl=Math.min(lvl+1,10);}
+  if(text.includes('[+LOOT]')){gotLoot=true;const item=LOOT_TABLE[Math.floor(Math.random()*LOOT_TABLE.length)];if(inventory.length<12)inventory.push(item);renderInv();}
+  if(text.includes('[+QUETE]')){gotQuest=true;quests++;}
+  const hpM=text.match(/\[\-HP:(\d+)\]/);
+  if(hpM){hp=Math.max(0,hp-parseInt(hpM[1]));document.getElementById('hpNum').textContent=hp;document.getElementById('hpBar').style.width=hp+'%';}
+  updateStats();
+  return{xpGain,gotLoot,gotQuest};
+}
+
+// ── INVENTORY ──
+function renderInv(){
+  const g=document.getElementById('invGrid');
+  g.innerHTML='';
+  for(let i=0;i<12;i++){
+    const s=document.createElement('div');
+    s.className='inv-slot'+(inventory[i]?' filled':'');
+    if(inventory[i]){const parts=inventory[i].split(' ');s.innerHTML=parts[0]+'<span>'+parts.slice(1).join(' ')+'</span>';}
+    else s.innerHTML='<span style="font-size:11px;color:var(--muted)">—</span>';
+    g.appendChild(s);
+  }
+}
+function openInv(){document.getElementById('invPanel').classList.add('open')}
+function closeInv(){document.getElementById('invPanel').classList.remove('open')}
+
+// ── MESSAGES ──
+function addMsg(role,html,type=''){
+  const area=document.getElementById('chatArea');
+  const wrap=document.createElement('div');wrap.className='msg-wrap '+role;
+  const av=document.createElement('div');av.className='avatar '+role;
+  av.textContent=role==='user'?'🧑':'📖';
+  const bub=document.createElement('div');bub.className='bubble'+(type?' '+type:'');
+  bub.innerHTML=html;
+  wrap.appendChild(av);wrap.appendChild(bub);
+  area.appendChild(wrap);area.scrollTop=area.scrollHeight;
+  return bub;
+}
+function showTyping(){
+  const area=document.getElementById('chatArea');
+  const wrap=document.createElement('div');wrap.className='msg-wrap ai';wrap.id='typingRow';
+  wrap.innerHTML='<div class="avatar ai">📖</div><div class="bubble"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  area.appendChild(wrap);area.scrollTop=area.scrollHeight;
+}
+function hideTyping(){const t=document.getElementById('typingRow');if(t)t.remove();}
+
+function addChoices(choices){
+  const area=document.getElementById('chatArea');
+  const wrap=document.createElement('div');
+  wrap.className='choices';
+  choices.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';btn.textContent=c;
+    btn.onclick=()=>{wrap.remove();aiCall(c,false);};
+    wrap.appendChild(btn);
+  });
+  area.appendChild(wrap);area.scrollTop=area.scrollHeight;
+}
+
+// ── AI CALL ──
+async function aiCall(userText, init=false){
+  document.getElementById('sendBtn').disabled=true;
+  if(!init) addMsg('user',userText.replace(/</g,'&lt;'));
+  showTyping();
+  history.push({role:'user',content:userText});
+
+  const sys=`Tu es le Maître du Jeu de "Chronos Quest", un RPG pédagogique d'histoire pour le brevet professionnel.
+
+PERSONNAGE : ${heroName}, classe ${heroClass}
+ÉPOQUE : ${ERA_DATA[era].desc}
+POUVOIRS DE CLASSE : ${CLASS_POWERS[heroClass]}
+
+RÈGLES NARRATIVES ABSOLUES :
+1. Tu es un conteur épique et immersif — chaque message doit donner envie de lire la suite
+2. Décris les environnements avec des détails sensoriels vivants (odeurs de poudre, bruits de bottes, froid des tranchées...)
+3. Intègre des PERSONNAGES HISTORIQUES RÉELS (Pétain, de Gaulle, Hitler, Churchill, Staline, Gandhi selon l'époque) — ils parlent et agissent de façon réaliste
+4. Chaque action du joueur a des CONSÉQUENCES narratives réelles sur l'histoire
+5. Termine TOUJOURS par 3 CHOIX numérotés (1. / 2. / 3.) sauf si le joueur pose une question
+6. Les choix doivent être moralement complexes, avec de vrais dilemmes historiques
+7. Intègre des faits historiques précis et vrais (dates, batailles, lois, accords réels)
+8. Adapte le niveau brevet pro : langage accessible, faits importants mis en valeur
+9. Longueur idéale : 4 à 8 phrases de narration + les 3 choix
+
+SYSTÈME DE RÉCOMPENSES (à écrire dans le texte) :
+- [+XP:20] pour bonne action/décision héroïque
+- [+XP:10] pour action correcte
+- [+LOOT] pour découverte importante (objet historique)
+- [+QUETE] quand une mission importante est accomplie
+- [-HP:10] si le personnage subit un danger
+- Ne pas abuser — 1 récompense par message max
+
+FAITS HISTORIQUES À INTÉGRER selon l'époque (ils doivent apparaître naturellement dans la narration, pas comme un cours) :
+${ERA_DATA[era].desc}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:history})
+    });
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'...';
+    history.push({role:'assistant',content:reply});
+
+    const {xpGain,gotLoot,gotQuest}=applyRewards(reply);
+
+    let html=reply
+      .replace(/\[\+XP:\d+\]/g,'').replace(/\[\+LOOT\]/g,'').replace(/\[\+QUETE\]/g,'').replace(/\[-HP:\d+\]/g,'')
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g,'<em>$1</em>')
+      .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+
+    // Extract choices
+    const choiceRegex=/^\s*([123])\.\s+(.+)$/gm;
+    const choices=[];let m;
+    while((m=choiceRegex.exec(reply))!==null) choices.push(m[2].trim());
+
+    // Remove numbered choices from bubble
+    let cleanHtml=html.replace(/(<br>)?\s*[123]\..+/g,'').replace(/(<br>)+$/,'');
+
+    hideTyping();
+    const bub=addMsg('ai',cleanHtml);
+
+    if(xpGain>0){const chip=document.createElement('div');chip.className='xp-pop';chip.innerHTML='✨ +'+xpGain+' XP';bub.appendChild(chip);}
+    if(gotLoot){const chip=document.createElement('div');chip.className='loot-pop';chip.innerHTML='🎁 Nouvel objet !';bub.appendChild(chip);}
+    if(gotQuest){const chip=document.createElement('div');chip.className='loot-pop';chip.innerHTML='⚔️ Quête accomplie !';bub.appendChild(chip);}
+
+    if(choices.length>=2) addChoices(choices);
+
+  }catch(e){
+    hideTyping();
+    addMsg('ai','<span style="color:var(--red)">⚠️ Erreur réseau. Ce fichier doit être hébergé en ligne (pas ouvert en local). Utilise app.netlify.com/drop pour le mettre en ligne gratuitement !</span>');
+  }
+  document.getElementById('sendBtn').disabled=false;
+}
+
+function send(){
+  const inp=document.getElementById('msgInput');
+  const t=inp.value.trim();if(!t)return;
+  inp.value='';inp.style.height='auto';
+  aiCall(t,false);
+}
+function qs(t){aiCall(t,false);}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function autoR(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+</script>
+</body>
+</html>
